@@ -107,8 +107,16 @@ printk(char *fmt, ...)
     } else if (c0 == 'l' && c1 == 'l' && c2 == 'x') {
       printint(va_arg(ap, uint64), 16, 0);
       i += 2;
+    } else if (c0 == '0' && c1 == '1' && c2 == '6'
+              && fmt[i + 3] == 'l' && fmt[i + 4] == 'x') {
+      uint64 x = va_arg(ap, uint64);
+
+      for (int j = 0; j < 16; j++, x <<= 4)
+        consputc(digits[x >> 60]);
+
+      i += 4;
     } else if (c0 == 'p') {
-      printptr(va_arg(ap, uint64));
+    printptr(va_arg(ap, uint64));
     } else if (c0 == 'c') {
       consputc(va_arg(ap, uint));
     } else if (c0 == 's') {

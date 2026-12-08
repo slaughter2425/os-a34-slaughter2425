@@ -1,5 +1,5 @@
 #define SBRK_ERROR ((char *)-1)
-
+struct vmstat;
 struct stat;
 
 // system calls
@@ -25,7 +25,8 @@ char *sys_sbrk(int, int);
 int pause(int);
 int uptime(void);
 int sync(void);
-
+int vmprint(void);
+int vmstat(struct vmstat *st);
 // ulib.c
 int stat(const char *, struct stat *);
 char *strcpy(char *, const char *);

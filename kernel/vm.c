@@ -489,3 +489,75 @@ ismapped(pagetable_t pagetable, uint64 va)
   }
   return 0;
 }
+
+// Recursively print valid page table entries
+  static void
+  vmprintwalk(pagetable_t pt, int level, uint64 base){
+    for(int i =0; i<512; i++){
+      pte_t pte=pt[i];
+
+      //skip invalid entries
+      if(!(pte & PTE_V)){
+        continue;
+      }
+
+      //calculate the starting virtual address
+      uint64 va = base + ((uint64)i << (12+9*level));
+
+      //exclude trampoline and trapframe
+      if (va >= MAXVA - 2 * PGSIZE){
+        break;
+      }
+
+      uint64 pa = PTE2PA(pte);
+
+      //print indentation
+      for (int j=0; j<3 - level; j++){
+        printk("| ");
+      }
+
+      printk("%d va=0x%016lx pte=0x%016lx pa=0x%016lx",
+           i, va, pte, pa);
+     // Check whether this is a leaf entry.
+    if (pte & (PTE_R | PTE_W | PTE_X)) {
+      printk(" %c%c%c%c\n",
+             (pte & PTE_R) ? 'R' : '-',
+             (pte & PTE_W) ? 'W' : '-',
+             (pte & PTE_X) ? 'X' : '-',
+             (pte & PTE_U) ? 'U' : '-');
+    } else {
+      printk("\n");
+
+      // Visit the next page table.
+      if (level > 0)
+        vmprintwalk((pagetable_t)pa, level - 1, va);
+    }
+  }
+}
+
+// Print a process's page table.
+void
+vmprint(pagetable_t pt)
+{
+  printk("root 0x%016lx\n", (uint64)pt);
+  vmprintwalk(pt, 2, 0);
+}
+
+
+// Count all page-table pages, including the root.
+uint64
+countptpages(pagetable_t pt)
+{
+  uint64 count = 1;
+
+  for (int i = 0; i < 512; i++) {
+    pte_t pte = pt[i];
+
+    if ((pte & PTE_V) &&
+        (pte & (PTE_R | PTE_W | PTE_X)) == 0) {
+      count += countptpages((pagetable_t)PTE2PA(pte));
+    }
+  }
+
+  return count;
+}

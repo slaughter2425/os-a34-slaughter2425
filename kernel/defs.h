@@ -57,6 +57,7 @@ void            itrunc(struct inode*);
 void            ireclaim(int);
 
 // kalloc.c
+uint64          kfreepages(void);
 void*           kalloc(void);
 void            kfree(void *);
 void            kinit(void);
@@ -152,6 +153,8 @@ void            uartwrite(char [], int);
 void            uartputc_sync(int);
 
 // vm.c
+uint64          countptpages(pagetable_t);
+void            vmprint(pagetable_t);
 void            kvminit(void);
 void            kvminithart(void);
 void            kvmmap(pagetable_t, uint64, uint64, uint64, int);
